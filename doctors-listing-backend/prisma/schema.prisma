@@ -1,0 +1,49 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+} 
+
+// User Model (already exists, used for Patients)
+model User {
+  id           Int           @id @default(autoincrement())
+  email        String        @unique
+  password     String
+  name         String
+  appointments Appointment[] // patient’s bookings
+}
+
+// Doctor Model
+model Doctor {
+  id           Int              @id @default(autoincrement())
+  name         String
+  specialty    String
+  email        String           @unique
+  appointments Appointment[]   // all booked appointments
+  availability DoctorAvailability[]
+}
+
+// Availability Model
+model DoctorAvailability {
+  id        Int      @id @default(autoincrement())
+  doctorId  Int
+  date      DateTime
+  timeSlot  String      // e.g., "10:00 AM - 11:00 AM"
+
+  doctor    Doctor     @relation(fields: [doctorId], references: [id])
+}
+
+// Appointment Model
+model Appointment {
+  id            Int      @id @default(autoincrement())
+  userId        Int
+  doctorId      Int
+  date          DateTime
+  timeSlot      String   // matches availability slot
+
+  user          User     @relation(fields: [userId], references: [id])
+  doctor        Doctor   @relation(fields: [doctorId], references: [id])
+}
